@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biology Study Bot</title>
+    
+    <!-- ========================================================= -->
+    <!-- 🎨 DESIGN SPACE: ADD YOUR CUSTOM CSS/STYLING HERE         -->
+    <!-- ========================================================= -->
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f9; 
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+        }
+        
+        /* THE MAIN APP WINDOW - Highlighted with a dashed border */
+        #app-window {
+            width: 100%;
+            max-width: 600px;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            border: 3px dashed #4CAF50; /* Design Highlight */
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        /* Screen hiding/showing logic */
+        .hidden { display: none !important; }
+        
+        /* MENU SCREEN STYLES */
+        .menu-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 30px 0;
+        }
+        .topic-btn {
+            padding: 15px;
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .topic-btn:hover { background-color: #1976D2; }
+        
+        .close-btn {
+            padding: 10px;
+            background-color: #f44336;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 50%;
+            margin: 0 auto;
+        }
+        .close-btn:hover { background-color: #d32f2f; }
+
+        /* CHAT SCREEN STYLES */
+        .header-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .back-btn {
+            padding: 8px 12px;
+            background-color: #9e9e9e;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .back-btn:hover { background-color: #757575; }
+
+        #chat-box {
+            height: 300px; 
+            overflow-y: auto; 
+            margin-bottom: 20px;
+            text-align: left;
+            border: 1px solid #eee;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .message {
+            margin-bottom: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            line-height: 1.4;
+        }
+        .user-message { 
+            background-color: #e3f2fd; 
+            border-left: 4px solid #2196F3;
+        }
+        .bot-message { 
+            background-color: #e8f5e9; 
+            border-left: 4px solid #4CAF50;
+        }
+        
+        #chat-form {
+            display: flex;
+            gap: 10px;
+        }
+        input[type="text"] {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+        .send-btn {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .send-btn:hover { background-color: #45a049; }
+    </style>
+    <!-- ========================================================= -->
+    <!-- END OF DESIGN SPACE                                       -->
+    <!-- ========================================================= -->
+</head>
+<body>
+
+    <div id="app-window">
+        
+        <!-- ================= SCREEN 1: MENU ================= -->
+        <div id="menu-screen">
+            <h2>📚 What do you want to study?</h2>
+            <p>Select a topic to start your session.</p>
+            
+            <div class="menu-options">
+                <button class="topic-btn" onclick="openChat('Cell Biology')">🦠 Cell Biology</button>
+                <button class="topic-btn" onclick="openChat('Genetics')">🧬 Genetics</button>
+                <button class="topic-btn" onclick="openChat('Ecology')">🌱 Ecology</button>
+            </div>
+            
+            <button class="close-btn" onclick="closeApp()">Close App</button>
+        </div>
+
+        <!-- ================= SCREEN 2: CHAT ================= -->
+        <div id="chat-screen" class="hidden">
+            <div class="header-controls">
+                <button class="back-btn" onclick="goBack()">⬅ Back</button>
+                <h3 style="margin:0;">Topic: <span id="topic-title">Biology</span></h3>
+            </div>
+            
+            <div id="chat-box">
+                <!-- Chat messages will appear here -->
+            </div>
+
+            <form id="chat-form">
+                <input type="text" id="question" name="question" placeholder="Type your question..." required autocomplete="off">
+                <button type="submit" class="send-btn">Send</button>
+            </form>
+        </div>
+        
+        <!-- ================= SCREEN 3: CLOSED ================= -->
+        <div id="closed-screen" class="hidden">
+            <h2>App Closed</h2>
+            <p>You have successfully closed the study bot.</p>
+            <button class="topic-btn" style="margin-top: 20px;" onclick="location.reload()">Restart App</button>
+        </div>
+
+    </div>
+
+    <script>
+        // --- Navigation Logic ---
+        function openChat(topic) {
+            // Hide menu, show chat
+            document.getElementById('menu-screen').classList.add('hidden');
+            document.getElementById('chat-screen').classList.remove('hidden');
+            
+            // Set the topic title
+            document.getElementById('topic-title').innerText = topic;
+            
+            // Clear previous chat and add a welcome message for that topic
+            const chatBox = document.getElementById('chat-box');
+            chatBox.innerHTML = `<div class="message bot-message"><b>BioBot:</b> Welcome to ${topic}! What would you like to know?</div>`;
+        }
+
+        function goBack() {
+            // Hide chat, show menu
+            document.getElementById('chat-screen').classList.add('hidden');
+            document.getElementById('menu-screen').classList.remove('hidden');
+        }
+
+        function closeApp() {
+            // Web browsers usually prevent Javascript from closing a tab directly for security.
+            // Instead, we hide the app interface and show a "closed" screen.
+            document.getElementById('menu-screen').classList.add('hidden');
+            document.getElementById('chat-screen').classList.add('hidden');
+            document.getElementById('closed-screen').classList.remove('hidden');
+        }
+
+        // --- Chat Logic ---
+        document.getElementById('chat-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const questionInput = document.getElementById('question');
+            const question = questionInput.value;
+            const chatBox = document.getElementById('chat-box');
+
+            chatBox.innerHTML += `<div class="message user-message"><b>You:</b> ${question}</div>`;
+            questionInput.value = '';
+
+            const response = await fetch('/ask', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `question=${encodeURIComponent(question)}`
+            });
+            
+            const data = await response.json();
+            chatBox.innerHTML += `<div class="message bot-message"><b>BioBot:</b> ${data.answer}</div>`;
+            
+            chatBox.scrollTop = chatBox.scrollHeight;
+        });
+    </script>
+</body>
+</html>
